@@ -3,10 +3,111 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:ParkingApp"
+        xmlns:vm="clr-namespace:ParkingApp.ViewModels"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="Parkolás-nyilvántartás" Height="540" Width="1000"
+        MinHeight="320" MinWidth="640" FontSize="13"
+        WindowStartupLocation="CenterScreen">
 
+    <!-- d:DataContext csak a szerkesztőnek segít, futáskor a code-behind állítja be -->
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Bal oldal: űrlap; kis ablaknál görgethető -->
+        <ScrollViewer Grid.Row="0" Grid.Column="0" Margin="0,0,12,0"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,6,0">
+                <Label Content="Rendszám" />
+                <TextBox Text="{Binding PlateInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+
+                <Label Content="Zóna" />
+                <ComboBox ItemsSource="{Binding Zones}"
+                          SelectedItem="{Binding SelectedZone, Mode=TwoWay}" />
+
+                <Label Content="Kezdés ideje (opcionális, ÓÓ:PP)" />
+                <TextBox Text="{Binding StartTimeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Button Content="Parkolás indítása" Command="{Binding StartCommand}" />
+
+                <Separator Margin="0,16,0,4" />
+
+                <Label Content="Befejezés ideje (opcionális, ÓÓ:PP)" />
+                <TextBox Text="{Binding EndTimeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Button Content="Parkolás vége" Command="{Binding EndCommand}" />
+                <Button Content="Törlés" Command="{Binding DeleteCommand}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Jobb oldal: parkolások listája -->
+        <DataGrid Grid.Row="0" Grid.Column="1"
+                  ItemsSource="{Binding Sessions}"
+                  SelectedItem="{Binding SelectedSession, Mode=TwoWay}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  CanUserAddRows="False"
+                  HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Rendszám" Binding="{Binding Plate}" />
+                <DataGridTextColumn Header="Zóna" Binding="{Binding Zone.Name}" Width="*" />
+                <DataGridTextColumn Header="Kezdés" Binding="{Binding Start, StringFormat='yyyy.MM.dd. HH:mm'}" />
+                <DataGridTextColumn Header="Befejezés"
+                                    Binding="{Binding End, StringFormat='yyyy.MM.dd. HH:mm', TargetNullValue='–'}" />
+                <DataGridTextColumn Header="Időtartam" Binding="{Binding DurationText}" />
+                <DataGridTextColumn Header="Költség (Ft)" Binding="{Binding Cost}" />
+                <DataGridTextColumn Header="Állapot" Binding="{Binding Status}" />
+            </DataGrid.Columns>
+
+            <!-- Aktív parkolás sora kiemelve -->
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                            <Setter Property="Background" Value="#FFF8E1" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+        </DataGrid>
+
+        <!-- Alsó sáv: visszajelzés, statisztika, export -->
+        <Grid Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontWeight="SemiBold">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#2E7D32" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                    <Setter Property="Foreground" Value="#C62828" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <TextBlock Text="{Binding ActiveCount, StringFormat='Aktív parkolások: {0}'}" Margin="0,0,24,0" />
+                    <TextBlock Text="{Binding MonthlyTotal, StringFormat='Havi összesen: {0} Ft'}" />
+                </StackPanel>
+            </StackPanel>
+
+            <Button Grid.Column="1" Content="Havi elszámolás exportálása"
+                    Command="{Binding ExportCommand}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
     </Grid>
 </Window>
