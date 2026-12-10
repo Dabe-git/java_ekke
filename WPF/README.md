@@ -49,6 +49,17 @@ Visual Studióban: `ParkingApp.slnx` megnyitása, indító projekt: `ParkingApp`
 | `sessions.json` | `%AppData%\ParkingApp\` | az összes parkolás; indításkor betöltődik, minden változáskor mentődik |
 | `parkolas_ÉÉÉÉ-HH.csv` | Dokumentumok | havi elszámolás: `;` elválasztó, UTF-8 BOM-mal (Excel helyesen mutatja az ékezeteket), összesen sor |
 
+## Tesztek
+
+`dotnet test` → **52 teszt** (MSTest), mind zöld. A `ParkingLogic` és a `SessionStorage` nem függ a WPF-től, ezért felület nélkül tesztelhető.
+
+| Tesztosztály | Tesztek | Mit ellenőriz |
+|---|---|---|
+| `ParkingLogicTests` | 49 | rendszám-formátumok és normalizálás; `ÓÓ:PP` időpont; 15 perces blokkok (1, 15, 16, 80 perc) és kerekítés; indítás és lezárás összes hibaüzenete; havi összeg (csak lezárt, a kezdés hónapja számít); a CSV pontos szövege |
+| `SessionStorageTests` | 3 | JSON mentés → betöltés ugyanazt adja vissza; a számolt tulajdonságok (költség, állapot) nem kerülnek a fájlba; hiányzó fájl → üres lista |
+
+A tesztek rögzített „most” időpontot használnak, és a JSON-teszt ideiglenes fájlba ment, így a valódi `%AppData%` adatokhoz nem nyúl.
+
 ## Projekt felépítése
 
 ```
@@ -62,7 +73,9 @@ ParkingApp/
 ├─ ViewModels/MainViewModel.cs    listák, beviteli mezők, parancsok, visszajelzés, statisztika
 ├─ App.xaml                       közös stílusok
 └─ MainWindow.xaml(.cs)           felület; a code-behind csak a DataContextet állítja be
-ParkingApp.Tests/                 MSTest tesztek a ParkingLogic-hoz és a JSON-hoz
+ParkingApp.Tests/
+├─ ParkingLogicTests.cs           ellenőrzés, költség, havi összeg, CSV
+└─ SessionStorageTests.cs         JSON mentés / betöltés ideiglenes fájllal
 ```
 
 ## A feladat követelményeinek lefedése

@@ -12,18 +12,23 @@ public static class SessionStorage
 
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
-    public static List<ParkingSession> Load()
+    public static List<ParkingSession> Load() => Load(FilePath);
+
+    public static void Save(IEnumerable<ParkingSession> sessions) => Save(sessions, FilePath);
+
+    // Útvonallal: a tesztek ideiglenes fájlt használnak, nem a valódi adatokat
+    public static List<ParkingSession> Load(string path)
     {
-        if (!File.Exists(FilePath))
+        if (!File.Exists(path))
             return [];
 
-        string json = File.ReadAllText(FilePath);
+        string json = File.ReadAllText(path);
         return JsonSerializer.Deserialize<List<ParkingSession>>(json, Options) ?? [];
     }
 
-    public static void Save(IEnumerable<ParkingSession> sessions)
+    public static void Save(IEnumerable<ParkingSession> sessions, string path)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-        File.WriteAllText(FilePath, JsonSerializer.Serialize(sessions, Options));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, JsonSerializer.Serialize(sessions, Options));
     }
 }
