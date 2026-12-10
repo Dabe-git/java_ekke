@@ -482,13 +482,17 @@ $RECYCLE.BIN/
 *.swp
 
 ##
-## Java (Java/ beadandó)
+## Java (java-console/ beadandó)
 ##
 *.class
 *.jar
 *.log
 hs_err_pid*
-Java/**/out/
-Java/**/target/
-Java/**/build/
+java-console/**/out/
+java-console/**/target/
+java-console/**/build/
+*.iml
 .gradle/
+
+# Exportált havi jelentések
+parkolas-*.csv
